@@ -1,10 +1,12 @@
 package ch.frauenfelderflorian.bettersearch
 
 import android.app.SearchManager
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.mutableStateOf
 import androidx.room.Room
 import ch.frauenfelderflorian.bettersearch.services.introDoneFlow
 import ch.frauenfelderflorian.bettersearch.services.room.BetterSearchDatabase
@@ -13,6 +15,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
+  private val query = mutableStateOf("")
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
@@ -23,7 +27,7 @@ class MainActivity : ComponentActivity() {
     ).build()
     val historyDao = db.historyDao()
 
-    val query = intent?.getStringExtra(SearchManager.QUERY)
+    query.value = intent?.getStringExtra(SearchManager.QUERY).orEmpty()
 
     val introDone = runBlocking { introDoneFlow.first() }
 
@@ -32,8 +36,14 @@ class MainActivity : ComponentActivity() {
       BetterSearchApp(
         historyDao = historyDao,
         introDone = introDone,
-        query = query.orEmpty(),
+        query = query.value,
       )
     }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    query.value = intent.getStringExtra(SearchManager.QUERY).orEmpty()
   }
 }

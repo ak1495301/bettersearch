@@ -6,6 +6,7 @@ import androidx.compose.animation.slideIn
 import androidx.compose.animation.slideOut
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.edit
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -104,6 +105,13 @@ fun BetterSearchApp(
     )
   ) {
     mutableStateOf(TextFieldState(query))
+  }
+  LaunchedEffect(query) {
+    if (queryValue.text.toString() != query) {
+      queryValue.edit {
+        replace(0, length, query)
+      }
+    }
   }
   val suggestions by produceState(
     initialValue = emptyList<String>(),

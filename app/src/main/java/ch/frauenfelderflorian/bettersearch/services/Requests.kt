@@ -41,7 +41,7 @@ suspend fun fetchSuggestions(query: String, engine: SearchEngine): List<String> 
         List(suggestions.length()) { i -> suggestions.getString(i) }
       }
     } catch (e: Exception) {
-      return@withContext listOf("Error: ${e.localizedMessage}")
+      return@withContext emptyList()
     }
   }
 }
